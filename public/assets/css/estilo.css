@@ -1,0 +1,152 @@
+body {
+    margin: 0;
+    font-family: Verdana, Geneva, sans-serif;
+    background: #eef1ee;
+    color: #222;
+    font-size: 15px;
+}
+
+a { color: #1d6b3c; }
+
+.barra {
+    background: #1d6b3c;
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.barra .logo { color: #fff; font-size: 20px; font-weight: bold; text-decoration: none; }
+.barra nav a { color: #dff0e4; margin-left: 18px; text-decoration: none; }
+.barra nav a:hover { color: #fff; }
+
+.conteudo { max-width: 900px; margin: 24px auto; padding: 0 16px; }
+footer { text-align: center; color: #778; font-size: 13px; padding: 30px 16px; }
+
+h1 { font-size: 24px; }
+h2 { font-size: 18px; margin-top: 32px; }
+
+.botao {
+    display: inline-block;
+    background: #fff;
+    border: 1px solid #b9c4b9;
+    color: #222;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    text-decoration: none;
+}
+.botao:hover { background: #f0f4f0; }
+.botao-principal { background: #1d6b3c; border-color: #1d6b3c; color: #fff; }
+.botao-principal:hover { background: #175731; }
+.botao-claro { background: #fff; color: #1d6b3c !important; font-weight: bold; }
+
+.aviso {
+    background: #e2f3e6;
+    border: 1px solid #9fd3ae;
+    padding: 10px 14px;
+    border-radius: 4px;
+}
+.erro {
+    background: #fbe4e4;
+    border: 1px solid #e5a3a3;
+    padding: 10px 14px;
+    border-radius: 4px;
+}
+.vazio { color: #667; }
+
+.resumo { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 18px; color: #445; }
+.resumo strong { font-size: 20px; color: #1d6b3c; }
+
+.filtros { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+.filtros input[type="search"] { flex: 1; min-width: 220px; }
+
+input, select, textarea {
+    padding: 9px 10px;
+    border: 1px solid #b9c4b9;
+    border-radius: 4px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #fff;
+}
+
+.lista { display: flex; flex-direction: column; gap: 10px; }
+.chamado {
+    background: #fff;
+    border: 1px solid #d7ded7;
+    border-left: 5px solid #1d6b3c;
+    border-radius: 4px;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    text-decoration: none;
+    color: #222;
+}
+.chamado:hover { border-color: #1d6b3c; }
+.chamado-info small { display: block; color: #667; margin-top: 4px; }
+.chamado-meta { text-align: right; white-space: nowrap; }
+.chamado-meta small { display: block; margin-top: 6px; color: #667; }
+.chamado-meta small.atrasado { color: #b3261e; font-weight: bold; }
+
+.selo {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 2px 9px;
+    border-radius: 10px;
+    background: #e8ece8;
+    color: #445;
+}
+.prioridade-alta { background: #f8d7d5; color: #8f1d17; }
+.prioridade-media { background: #fdf0c9; color: #7a5b00; }
+.prioridade-baixa { background: #dde8f5; color: #24507e; }
+.status-aberto { background: #f8d7d5; color: #8f1d17; }
+.status-em_andamento { background: #fdf0c9; color: #7a5b00; }
+.status-aguardando { background: #e6ddf5; color: #4b3480; }
+.status-resolvido { background: #d9efdd; color: #14632e; }
+.status-cancelado { background: #e0e0e0; color: #555; }
+.atrasado-selo { background: #b3261e; color: #fff; }
+
+.detalhes, .formulario {
+    background: #fff;
+    border: 1px solid #d7ded7;
+    border-radius: 4px;
+    padding: 18px;
+}
+.tabela-info { border-collapse: collapse; margin: 12px 0; }
+.tabela-info th {
+    text-align: left;
+    padding: 5px 18px 5px 0;
+    color: #556;
+    font-weight: normal;
+}
+.descricao { line-height: 1.55; }
+
+.historico { list-style: none; padding: 0; }
+.historico li {
+    background: #fff;
+    border: 1px solid #d7ded7;
+    border-radius: 4px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+}
+.historico small { color: #778; }
+.historico p { margin: 4px 0 0; }
+
+.formulario label { display: block; margin-bottom: 16px; font-weight: bold; font-size: 14px; }
+.formulario input, .formulario select, .formulario textarea {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    box-sizing: border-box;
+    font-weight: normal;
+}
+.duas-colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.contador, #dica-prioridade { color: #778; font-weight: normal; }
+
+@media (max-width: 640px) {
+    .duas-colunas { grid-template-columns: 1fr; }
+    .chamado { flex-direction: column; }
+    .chamado-meta { text-align: left; }
+}
