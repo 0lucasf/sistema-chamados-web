@@ -1,15 +1,22 @@
 <?php
-session_start();
 require_once __DIR__ . '/_topo.php';
+iniciarSessao();
 require_once __DIR__ . '/../app/ChamadoRepository.php';
 
 $repo = new ChamadoRepository();
 
 $filtros = [
-    'status'     => $_GET['status'] ?? '',
-    'prioridade' => $_GET['prioridade'] ?? '',
-    'busca'      => trim($_GET['busca'] ?? ''),
+    'status'     => texto($_GET['status'] ?? ''),
+    'prioridade' => texto($_GET['prioridade'] ?? ''),
+    'busca'      => trim(texto($_GET['busca'] ?? '')),
 ];
+// Filtro fora da lista conhecida é ignorado, não vira erro.
+if (!in_array($filtros['status'], ['aberto', 'em_andamento', 'aguardando', 'resolvido', 'cancelado'], true)) {
+    $filtros['status'] = '';
+}
+if (!in_array($filtros['prioridade'], ['baixa', 'media', 'alta'], true)) {
+    $filtros['prioridade'] = '';
+}
 $chamados = $repo->listar($filtros);
 $contagem = $repo->contagemPorStatus();
 

@@ -1,6 +1,6 @@
 <?php
-session_start();
 require_once __DIR__ . '/_topo.php';
+iniciarSessao();
 require_once __DIR__ . '/../app/ChamadoRepository.php';
 
 $erros = [];
@@ -16,11 +16,22 @@ $valores = [
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrfValidar();
     foreach (array_keys($valores) as $campo) {
-        $valores[$campo] = trim($_POST[$campo] ?? '');
+        $valores[$campo] = trim(texto($_POST[$campo] ?? ''));
     }
 
     if ($valores['titulo'] === '') {
         $erros[] = 'Dê um título curto para o problema.';
+    } elseif (mb_strlen($valores['titulo']) > 150) {
+        $erros[] = 'O título pode ter no máximo 150 caracteres.';
+    }
+    if (mb_strlen($valores['descricao']) > 5000) {
+        $erros[] = 'A descrição ficou longa demais (máximo 5000 caracteres).';
+    }
+    if (mb_strlen($valores['solicitante']) > 100) {
+        $erros[] = 'O nome pode ter no máximo 100 caracteres.';
+    }
+    if (mb_strlen($valores['setor']) > 80) {
+        $erros[] = 'O setor pode ter no máximo 80 caracteres.';
     }
     if (mb_strlen($valores['descricao']) < 10) {
         $erros[] = 'Descreva o problema com um pouco mais de detalhe (mínimo 10 caracteres).';

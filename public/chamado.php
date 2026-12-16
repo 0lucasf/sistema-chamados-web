@@ -1,6 +1,6 @@
 <?php
-session_start();
 require_once __DIR__ . '/_topo.php';
+iniciarSessao();
 require_once __DIR__ . '/../app/ChamadoRepository.php';
 
 $repo = new ChamadoRepository();
@@ -18,15 +18,20 @@ if (!$chamado) {
 $erros = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrfValidar();
-    $status = $_POST['status'] ?? '';
-    $autor = trim($_POST['autor'] ?? '');
-    $comentario = trim($_POST['comentario'] ?? '');
+    $status = texto($_POST['status'] ?? '');
+    $autor = trim(texto($_POST['autor'] ?? ''));
+    $comentario = trim(texto($_POST['comentario'] ?? ''));
 
     if (!in_array($status, ['aberto', 'em_andamento', 'aguardando', 'resolvido', 'cancelado'], true)) {
         $erros[] = 'Status inválido.';
     }
     if ($autor === '') {
         $erros[] = 'Informe seu nome para registrar a atualização.';
+    } elseif (mb_strlen($autor) > 100) {
+        $erros[] = 'O nome pode ter no máximo 100 caracteres.';
+    }
+    if (mb_strlen($comentario) > 5000) {
+        $erros[] = 'O comentário ficou longo demais (máximo 5000 caracteres).';
     }
     if ($status === $chamado['status'] && $comentario === '') {
         $erros[] = 'Mude o status ou escreva um comentário.';

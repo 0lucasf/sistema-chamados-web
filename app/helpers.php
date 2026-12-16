@@ -76,7 +76,7 @@ function csrfInput(): string
 
 function csrfValidar(): void
 {
-    if (!hash_equals(csrfToken(), $_POST['csrf'] ?? '')) {
+    if (!hash_equals(csrfToken(), texto($_POST['csrf'] ?? ''))) {
         http_response_code(419);
         exit('Sessão expirada. Volte e tente de novo.');
     }
@@ -92,4 +92,26 @@ function pegarAviso(): ?string
     $mensagem = $_SESSION['aviso'] ?? null;
     unset($_SESSION['aviso']);
     return $mensagem;
+}
+
+function iniciarSessao(): void
+{
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start([
+            'cookie_httponly' => true,
+            'cookie_samesite' => 'Lax',
+        ]);
+    }
+}
+
+// Campo de formulário como texto; array ou outro tipo vira ''.
+function texto(mixed $valor): string
+{
+    return is_string($valor) ? $valor : '';
+}
+
+// Escapa % e _ para a busca tratar os curingas como texto comum.
+function escaparLike(string $termo): string
+{
+    return addcslashes($termo, '%_\\');
 }

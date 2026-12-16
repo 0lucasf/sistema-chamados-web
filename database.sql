@@ -46,26 +46,30 @@ CREATE TABLE IF NOT EXISTS chamado_historico (
 -- Exemplos pensando no suporte de uma escola: laboratório sem
 -- internet, impressora da secretaria, projetor da sala etc.
 -- Os prazos seguem a regra do sistema: alta = 4h, média = 24h, baixa = 72h.
+-- Só entram se a tabela estiver vazia: importar de novo não duplica.
 INSERT INTO chamados
-    (titulo, descricao, solicitante, setor, categoria, prioridade, status, prazo_em, criado_em)
-VALUES
-    ('Laboratório de informática sem internet',
+    (titulo, descricao, solicitante, setor, categoria, prioridade, status, prazo_em, criado_em, resolvido_em)
+SELECT * FROM (
+    SELECT 'Laboratório de informática sem internet',
      'Os 20 computadores do laboratório ficaram sem acesso à internet depois da queda de energia de ontem. O roteador liga, mas não distribui IP.',
      'Prof. Marcelo', 'Laboratório de Informática', 'rede', 'alta', 'em_andamento',
-     DATE_ADD(NOW(), INTERVAL 2 HOUR), DATE_SUB(NOW(), INTERVAL 2 HOUR)),
-    ('Impressora da secretaria atolando papel',
+     DATE_ADD(NOW(), INTERVAL 2 HOUR), DATE_SUB(NOW(), INTERVAL 2 HOUR), NULL
+    UNION ALL SELECT 'Impressora da secretaria atolando papel',
      'A impressora multifuncional está atolando papel em quase toda impressão, principalmente com folha A4 comum.',
      'Dona Rita', 'Secretaria', 'impressora', 'media', 'aberto',
-     DATE_ADD(NOW(), INTERVAL 20 HOUR), DATE_SUB(NOW(), INTERVAL 4 HOUR)),
-    ('Projetor da sala 7 com imagem falhando',
+     DATE_ADD(NOW(), INTERVAL 20 HOUR), DATE_SUB(NOW(), INTERVAL 4 HOUR), NULL
+    UNION ALL SELECT 'Projetor da sala 7 com imagem falhando',
      'A imagem do projetor fica piscando e às vezes some. Já troquei o cabo HDMI e continuou.',
      'Prof. Ana Paula', 'Sala 7', 'outro', 'media', 'aberto',
-     DATE_ADD(NOW(), INTERVAL 1 DAY), NOW()),
-    ('Instalar editor de texto nos PCs da biblioteca',
+     DATE_ADD(NOW(), INTERVAL 1 DAY), NOW(), NULL
+    UNION ALL SELECT 'Instalar editor de texto nos PCs da biblioteca',
      'Preciso do LibreOffice instalado nos 4 computadores da biblioteca para os alunos fazerem os trabalhos.',
      'Bibliotecária Carla', 'Biblioteca', 'sistema', 'baixa', 'aguardando',
-     DATE_ADD(NOW(), INTERVAL 3 DAY), DATE_SUB(NOW(), INTERVAL 1 DAY)),
-    ('Computador da coordenação não liga',
+     DATE_ADD(NOW(), INTERVAL 3 DAY), DATE_SUB(NOW(), INTERVAL 1 DAY), NULL
+    UNION ALL SELECT 'Computador da coordenação não liga',
      'O PC da coordenação não dá sinal ao apertar o botão. Testei em outra tomada e nada.',
      'Coordenadora Sônia', 'Coordenação', 'computador', 'alta', 'resolvido',
-     DATE_SUB(NOW(), INTERVAL 1 DAY), DATE_SUB(NOW(), INTERVAL 2 DAY));
+     DATE_SUB(NOW(), INTERVAL 1 DAY), DATE_SUB(NOW(), INTERVAL 2 DAY),
+     DATE_SUB(NOW(), INTERVAL 1 DAY)
+) AS exemplos
+WHERE NOT EXISTS (SELECT 1 FROM chamados);

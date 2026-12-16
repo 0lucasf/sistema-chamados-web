@@ -35,7 +35,7 @@ class ChamadoRepository
             // não aceita o mesmo nome repetido na mesma consulta.
             $where[] = '(titulo LIKE :busca_titulo OR descricao LIKE :busca_descricao
                          OR solicitante LIKE :busca_solicitante OR setor LIKE :busca_setor)';
-            $termo = '%' . $filtros['busca'] . '%';
+            $termo = '%' . escaparLike($filtros['busca']) . '%';
             $params['busca_titulo'] = $termo;
             $params['busca_descricao'] = $termo;
             $params['busca_solicitante'] = $termo;
@@ -66,21 +66,27 @@ class ChamadoRepository
 
     public function criar(array $dados): int
     {
-        $prazo = (new DateTime())
-            ->modify('+' . prazoHoras($dados['prioridade']) . ' hours')
-            ->format('Y-m-d H:i:s');
+        // O prazo é calculado pelo próprio banco, no mesmo relógio
+        // do criado_em — assim não há diferença de fuso entre os dois.
+        $this->db->beginTransaction();
+        try {
+            $stmt = $this->db->prepare(
+                'INSERT INTO chamados
+                    (titulo, descricao, solicitante, setor, categoria, prioridade, prazo_em)
+                 VALUES
+                    (:titulo, :descricao, :solicitante, :setor, :categoria, :prioridade,
+                     DATE_ADD(NOW(), INTERVAL :prazo_horas HOUR))'
+            );
+            $stmt->execute($dados + ['prazo_horas' => prazoHoras($dados['prioridade'])]);
+            $id = (int) $this->db->lastInsertId();
 
-        $stmt = $this->db->prepare(
-            'INSERT INTO chamados
-                (titulo, descricao, solicitante, setor, categoria, prioridade, prazo_em)
-             VALUES
-                (:titulo, :descricao, :solicitante, :setor, :categoria, :prioridade, :prazo_em)'
-        );
-        $stmt->execute($dados + ['prazo_em' => $prazo]);
-        $id = (int) $this->db->lastInsertId();
-
-        $this->registrarHistorico($id, $dados['solicitante'], 'Chamado aberto.');
-        return $id;
+            $this->registrarHistorico($id, $dados['solicitante'], 'Chamado aberto.');
+            $this->db->commit();
+            return $id;
+        } catch (Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
     }
 
     /**
@@ -94,30 +100,43 @@ class ChamadoRepository
             throw new InvalidArgumentException('Chamado não encontrado.');
         }
 
-        $resolvidoEm = $novoStatus === 'resolvido'
-            ? (new DateTime())->format('Y-m-d H:i:s')
-            : null;
-
-        $stmt = $this->db->prepare(
-            'UPDATE chamados SET status = :status, resolvido_em = :resolvido_em
-              WHERE id = :id'
-        );
-        $stmt->execute([
-            'status'       => $novoStatus,
-            'resolvido_em' => $resolvidoEm,
-            'id'           => $id,
-        ]);
-
-        if ($chamado['status'] !== $novoStatus) {
-            $this->registrarHistorico(
-                $id,
-                $autor,
-                'Status alterado de "' . rotuloStatus($chamado['status']) .
-                '" para "' . rotuloStatus($novoStatus) . '".'
-            );
+        // A data de resolução só é marcada na transição para
+        // "resolvido": comentar depois não pode mudar essa data.
+        if ($novoStatus === 'resolvido' && $chamado['status'] !== 'resolvido') {
+            $resolvidoEm = (new DateTime())->format('Y-m-d H:i:s');
+        } elseif ($novoStatus === 'resolvido') {
+            $resolvidoEm = $chamado['resolvido_em'];
+        } else {
+            $resolvidoEm = null;
         }
-        if (trim($comentario) !== '') {
-            $this->registrarHistorico($id, $autor, trim($comentario));
+
+        $this->db->beginTransaction();
+        try {
+            $stmt = $this->db->prepare(
+                'UPDATE chamados SET status = :status, resolvido_em = :resolvido_em
+                  WHERE id = :id'
+            );
+            $stmt->execute([
+                'status'       => $novoStatus,
+                'resolvido_em' => $resolvidoEm,
+                'id'           => $id,
+            ]);
+
+            if ($chamado['status'] !== $novoStatus) {
+                $this->registrarHistorico(
+                    $id,
+                    $autor,
+                    'Status alterado de "' . rotuloStatus($chamado['status']) .
+                    '" para "' . rotuloStatus($novoStatus) . '".'
+                );
+            }
+            if (trim($comentario) !== '') {
+                $this->registrarHistorico($id, $autor, trim($comentario));
+            }
+            $this->db->commit();
+        } catch (Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
         }
     }
 
