@@ -1,5 +1,7 @@
 # Sistema de Chamados de Suporte
 
+[![CI](https://github.com/0lucasf/sistema-chamados-web/actions/workflows/ci.yml/badge.svg)](https://github.com/0lucasf/sistema-chamados-web/actions/workflows/ci.yml)
+
 Fiz esse sistema pensando num problema que vejo em escola e empresa pequena:
 pedido de suporte feito de boca, no corredor, que depois ninguém lembra quem
 pediu, quando pediu e se já foi resolvido.
@@ -7,6 +9,14 @@ pediu, quando pediu e se já foi resolvido.
 Aqui o pedido vira um chamado com número, responsável pelo pedido, setor,
 prioridade e prazo. Quem atende atualiza o status e deixa comentário, e tudo
 fica registrado no histórico.
+
+
+## Telas
+
+Capturas reais do sistema rodando localmente, com os dados fictícios de exemplo do `database.sql`:
+
+![Lista de chamados ordenada por urgência](docs/screenshots/chamados.png)
+![Formulário de abertura de chamado](docs/screenshots/novo.png)
 
 ## Como funciona
 
@@ -91,3 +101,89 @@ sistema-chamados-web/
 - Anexo de foto/print do problema.
 
 Projeto de estudo e portfólio — ainda não está em uso em nenhum lugar.
+
+## Modelagem do banco
+
+```mermaid
+erDiagram
+    CHAMADOS ||--o{ CHAMADO_HISTORICO : atualiza
+    CHAMADOS { int id PK
+        string titulo
+        string solicitante
+        string setor
+        string categoria
+        string prioridade
+        string status
+        datetime prazo_em
+        datetime resolvido_em }
+    CHAMADO_HISTORICO { int id PK
+        int chamado_id FK
+        string autor
+        string texto }
+```
+
+## Regras de negócio e exemplo
+
+- **Prazo automático pela prioridade**: alta = 4 horas, média = 24 horas,
+  baixa = 72 horas, gravado em `prazo_em` na abertura. Chamado aberto com
+  prazo estourado aparece marcado como atrasado.
+- **Ordenação por urgência**: a lista usa `FIELD()` do MySQL para ordenar
+  por status e prioridade antes do prazo — o mais urgente primeiro, sem
+  ordenar na mão no PHP.
+- **Histórico separado**: cada mudança de status (aberto, em andamento,
+  aguardando, resolvido, cancelado) grava autor, comentário e horário;
+  resolver grava `resolvido_em`.
+- Funciona sem JavaScript; o JS só melhora filtro e contador.
+
+## Segurança e erros
+
+- **Não tem login** (decisão assumida para ferramenta interna simples):
+  quem acessa a página abre e atualiza chamado, e o nome de quem atualizou
+  é digitado a cada atualização. Não exponha na internet sem colocar uma
+  autenticação na frente.
+- Token CSRF nos formulários que gravam dados e cookie de sessão
+  `httponly`/`samesite=Lax`.
+- Consultas com prepared statements do PDO e saída escapada com
+  `htmlspecialchars` (sem brecha de XSS pelos campos de texto).
+- O `config.php` fica fora do Git pelo `.gitignore`. Para uso real, crie
+  um usuário MySQL/MariaDB próprio, só com acesso a este banco, em vez de
+  usar o `root` — em instalações Debian/Ubuntu o `root` do MariaDB usa
+  autenticação pelo socket do sistema e a conexão do PHP com
+  `root`/senha vazia é recusada (`Access denied for user 'root'@'localhost'`).
+- Validação é feita no servidor; quando uma regra recusa a operação, a
+  tela mostra o motivo e mantém o que foi digitado.
+
+## Backup e atualização de um banco existente
+
+O `database.sql` cria tabelas com `IF NOT EXISTS` e os exemplos só entram
+se ainda não existirem, então importar de novo não duplica os dados de
+exemplo — mas ele **não é ferramenta de migração**: mudança de estrutura
+num banco com dados reais deve ser um script de `ALTER TABLE` separado,
+testado antes numa cópia.
+
+Backup e restauração com as ferramentas oficiais:
+
+```bash
+mysqldump -u <usuario> -p sistema_chamados > backup-AAAA-MM-DD.sql
+mysql -u <usuario> -p sistema_chamados < backup-AAAA-MM-DD.sql   # restaura por cima: confira o banco alvo antes
+```
+
+Antes de qualquer atualização de estrutura: backup, teste do script numa
+cópia restaurada, e só então aplicação no banco em uso.
+
+## Testes
+
+Não há suíte automatizada ainda. O CI confere a sintaxe PHP (`php -l`) e
+importa o `database.sql` num MariaDB limpo. Roteiro manual reproduzível
+(sem login, como explicado em Segurança):
+
+1. Abrir a lista: os chamados de exemplo da escola aparecem ordenados por
+   urgência, com o atrasado marcado.
+2. Abrir um chamado novo de prioridade alta e conferir o prazo de 4 horas.
+3. Atualizar o status com comentário e nome, e ver a entrada no histórico.
+4. Filtrar por status/prioridade e buscar por setor.
+
+## Licença e autoria
+
+Feito por Lucas França como projeto de estudo/portfólio. Licença MIT —
+veja o arquivo [LICENSE](LICENSE).
