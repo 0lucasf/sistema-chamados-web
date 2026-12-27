@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 721" width="1080" height="721" role="img" aria-labelledby="t d">
+<title id="t">Sistema de chamados — modelo de dados</title><desc id="d">Diagrama entidade-relacionamento do sistema de chamados: cada registro de histórico pertence a exatamente um chamado e um chamado pode ter zero ou muitos registros; não há tabela de usuários, solicitante e autor são texto livre.</desc>
+<style>
+  .bg{fill:#f6f8fb} .card{fill:#ffffff;stroke:#c3cede;stroke-width:1.5}
+  .group{fill:#eef3f9;stroke:#b9c8dc;stroke-width:1.5;stroke-dasharray:7 5}
+  .title{font-family:-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:30px;font-weight:700;fill:#0f2233}
+  .subtitle{font-family:-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:16.5px;font-weight:400;fill:#486581}
+  .head{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:19px;font-weight:700;fill:#ffffff}
+  .headsub{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:13.5px;font-weight:400;fill:#dbeafe}
+  .field{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:16px;font-weight:400;fill:#16324a}
+  .ftype{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14.5px;font-weight:400;fill:#627d98}
+  .tag{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:12.5px;font-weight:700;fill:#0b6e6e}
+  .null{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:12.5px;font-weight:700;fill:#b45309}
+  .rowline{stroke:#e6edf5;stroke-width:1}
+  .rel{fill:none;stroke:#33506e;stroke-width:2.2}
+  .relapp{fill:none;stroke:#b45309;stroke-width:2.2;stroke-dasharray:8 6}
+  .card-n{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:16px;font-weight:700;fill:#0f2233}
+  .chip{fill:#ffffff;stroke:#b9c8dc;stroke-width:1.2}
+  .chiptxt{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:14.5px;font-weight:600;fill:#243b53}
+  .notehead{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:16.5px;font-weight:700;fill:#0f2233}
+  .note{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:15.5px;font-weight:400;fill:#334e68}
+  .boxhead{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:17.5px;font-weight:700;fill:#0f2233}
+  .boxline{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:15px;font-weight:400;fill:#334e68}
+  .boxmono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;font-weight:400;fill:#334e68}
+  .grouplabel{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:15px;font-weight:700;fill:#33506e}
+  .arrow{fill:#33506e} .arrowapp{fill:#b45309}
+  @media (prefers-color-scheme: dark){
+    .bg{fill:#0b1420} .card{fill:#122033;stroke:#33506e}
+    .group{fill:#0e1a2b;stroke:#33506e}
+    .title{fill:#eaf2fb} .subtitle{fill:#9fb3c8}
+    .field{fill:#dbeafe} .ftype{fill:#8aa5bd} .tag{fill:#5eead4} .null{fill:#fbbf24}
+    .rowline{stroke:#1e344d} .rel{stroke:#9fb3c8} .relapp{stroke:#f59e0b}
+    .card-n{fill:#eaf2fb} .chip{fill:#122033;stroke:#33506e} .chiptxt{fill:#dbeafe}
+    .notehead{fill:#eaf2fb} .note{fill:#b8cadd}
+    .boxhead{fill:#eaf2fb} .boxline{fill:#b8cadd} .boxmono{fill:#b8cadd}
+    .grouplabel{fill:#9fb3c8} .arrow{fill:#9fb3c8} .arrowapp{fill:#f59e0b}
+  }
+</style>
+<rect class="bg" x="0" y="0" width="1080" height="721" rx="18"/>
+<text class="title" x="40" y="48" text-anchor="start">Sistema de chamados — modelo de dados</text>
+<text class="subtitle" x="40" y="78" text-anchor="start">MySQL/MariaDB · InnoDB · database.sql · sem login  ·  campo sem marca = NOT NULL  ·  NULL = aceita nulo</text>
+<line x1="40" y1="96" x2="1040" y2="96" stroke="#0b6e6e" stroke-width="3"/>
+<polyline class="rel" points="456,214 624,214"/>
+<circle cx="456" cy="214" r="4.5" class="arrow"/>
+<circle cx="624" cy="214" r="4.5" class="arrow"/>
+<rect class="card" x="36" y="128" width="420" height="384" rx="14"/>
+<path d="M36 142 a14 14 0 0 1 14 -14 h392 a14 14 0 0 1 14 14 v32 h-420 z" fill="#0f766e"/>
+<text class="head" x="54" y="158" text-anchor="start">chamados</text>
+<text class="headsub" x="440" y="157" text-anchor="end">pedido de suporte</text>
+<text class="field" x="54" y="196" text-anchor="start">id</text>
+<text class="ftype" x="440" y="196" text-anchor="end">int  PK</text>
+<line x1="50" y1="204" x2="442" y2="204" class="rowline"/>
+<text class="field" x="54" y="223" text-anchor="start">titulo</text>
+<text class="ftype" x="440" y="223" text-anchor="end">varchar</text>
+<line x1="50" y1="231" x2="442" y2="231" class="rowline"/>
+<text class="field" x="54" y="250" text-anchor="start">descricao</text>
+<text class="ftype" x="440" y="250" text-anchor="end">text</text>
+<line x1="50" y1="258" x2="442" y2="258" class="rowline"/>
+<text class="field" x="54" y="277" text-anchor="start">solicitante</text>
+<text class="ftype" x="440" y="277" text-anchor="end">varchar</text>
+<line x1="50" y1="285" x2="442" y2="285" class="rowline"/>
+<text class="field" x="54" y="304" text-anchor="start">setor</text>
+<text class="ftype" x="440" y="304" text-anchor="end">varchar</text>
+<line x1="50" y1="312" x2="442" y2="312" class="rowline"/>
+<text class="field" x="54" y="331" text-anchor="start">categoria</text>
+<text class="ftype" x="440" y="331" text-anchor="end">enum</text>
+<line x1="50" y1="339" x2="442" y2="339" class="rowline"/>
+<text class="field" x="54" y="358" text-anchor="start">prioridade</text>
+<text class="ftype" x="440" y="358" text-anchor="end">enum</text>
+<line x1="50" y1="366" x2="442" y2="366" class="rowline"/>
+<text class="field" x="54" y="385" text-anchor="start">status</text>
+<text class="ftype" x="440" y="385" text-anchor="end">enum</text>
+<line x1="50" y1="393" x2="442" y2="393" class="rowline"/>
+<text class="field" x="54" y="412" text-anchor="start">prazo_em</text>
+<text class="ftype" x="440" y="412" text-anchor="end">datetime</text>
+<line x1="50" y1="420" x2="442" y2="420" class="rowline"/>
+<text class="field" x="54" y="439" text-anchor="start">criado_em</text>
+<text class="ftype" x="440" y="439" text-anchor="end">timestamp</text>
+<line x1="50" y1="447" x2="442" y2="447" class="rowline"/>
+<text class="field" x="54" y="466" text-anchor="start">atualizado_em</text>
+<text class="ftype" x="440" y="466" text-anchor="end">timestamp</text>
+<line x1="50" y1="474" x2="442" y2="474" class="rowline"/>
+<text class="field" x="54" y="493" text-anchor="start">resolvido_em</text>
+<text class="ftype" x="376" y="493" text-anchor="end">datetime</text>
+<text class="null" x="440" y="493" text-anchor="end">NULL</text>
+<rect class="card" x="624" y="128" width="420" height="195" rx="14"/>
+<path d="M624 142 a14 14 0 0 1 14 -14 h392 a14 14 0 0 1 14 14 v32 h-420 z" fill="#0f766e"/>
+<text class="head" x="642" y="158" text-anchor="start">chamado_historico</text>
+<text class="headsub" x="1028" y="157" text-anchor="end">andamento e comentários</text>
+<text class="field" x="642" y="196" text-anchor="start">id</text>
+<text class="ftype" x="1028" y="196" text-anchor="end">int  PK</text>
+<line x1="638" y1="204" x2="1030" y2="204" class="rowline"/>
+<text class="field" x="642" y="223" text-anchor="start">chamado_id</text>
+<text class="ftype" x="1028" y="223" text-anchor="end">int  FK</text>
+<line x1="638" y1="231" x2="1030" y2="231" class="rowline"/>
+<text class="field" x="642" y="250" text-anchor="start">autor</text>
+<text class="ftype" x="1028" y="250" text-anchor="end">varchar</text>
+<line x1="638" y1="258" x2="1030" y2="258" class="rowline"/>
+<text class="field" x="642" y="277" text-anchor="start">texto</text>
+<text class="ftype" x="1028" y="277" text-anchor="end">text</text>
+<line x1="638" y1="285" x2="1030" y2="285" class="rowline"/>
+<text class="field" x="642" y="304" text-anchor="start">criado_em</text>
+<text class="ftype" x="1028" y="304" text-anchor="end">timestamp</text>
+<rect class="chip" x="454" y="198" width="172" height="32" rx="16"/>
+<text class="chiptxt" x="540" y="219" text-anchor="middle">chamado_id · CASCADE</text>
+<text class="card-n" x="480" y="188" text-anchor="middle">1</text>
+<text class="card-n" x="600" y="188" text-anchor="middle">0..N</text>
+<rect class="card" x="40" y="552" width="1000" height="133" rx="14"/>
+<line x1="540" y1="568" x2="540" y2="669" class="rowline"/>
+<text class="notehead" x="64" y="588" text-anchor="start">O banco garante (database.sql)</text>
+<text class="notehead" x="564" y="588" text-anchor="start">A aplicação garante (PHP)</text>
+<text class="note" x="64" y="618" text-anchor="start">• chamado_id NOT NULL · ON DELETE CASCADE</text>
+<text class="note" x="64" y="643" text-anchor="start">• ENUMs categoria, prioridade e status</text>
+<text class="note" x="64" y="668" text-anchor="start">• índices em status, prioridade e prazo</text>
+<text class="note" x="564" y="618" text-anchor="start">• prazo pela prioridade: alta 4h, média 24h, baixa 72h</text>
+<text class="note" x="564" y="643" text-anchor="start">• resolver grava resolvido_em</text>
+<text class="note" x="564" y="668" text-anchor="start">• sem login: autor/solicitante são texto livre</text>
+</svg>
