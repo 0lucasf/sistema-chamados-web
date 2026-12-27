@@ -106,6 +106,8 @@ Projeto de estudo e portfólio — ainda não está em uso em nenhum lugar.
 
 ![Diagrama entidade-relacionamento do sistema de chamados: cada registro de histórico pertence a exatamente um chamado e um chamado pode ter zero ou muitos registros; não há tabela de usuários, solicitante e autor são texto livre.](docs/diagrams/modelo-de-dados.svg)
 
+[Ampliar diagrama](docs/diagrams/modelo-de-dados.svg)
+
 Leitura do diagrama: a cardinalidade foi conferida no `database.sql` — FK marcada `NULL` é opcional (0..1) e campo sem marca é `NOT NULL`. O quadro inferior separa o que o **banco** garante (FK, `CHECK`, trigger, `ENUM`) do que a **aplicação** garante (regra no PHP). Fonte editável (Mermaid): [docs/diagrams/modelo-de-dados.mmd](docs/diagrams/modelo-de-dados.mmd).
 
 ## Regras de negócio e exemplo
