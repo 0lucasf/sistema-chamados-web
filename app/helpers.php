@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/seguranca.php';
+
 function e(?string $texto): string
 {
     return htmlspecialchars($texto ?? '', ENT_QUOTES, 'UTF-8');
@@ -96,10 +98,12 @@ function pegarAviso(): ?string
 
 function iniciarSessao(): void
 {
+    enviarHeadersSeguranca();
     if (session_status() === PHP_SESSION_NONE) {
         session_start([
             'cookie_httponly' => true,
             'cookie_samesite' => 'Lax',
+            'cookie_secure'   => requisicaoHttps(),
         ]);
     }
 }

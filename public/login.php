@@ -14,14 +14,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = trim(texto($_POST['email'] ?? ''));
     $senha = texto($_POST['senha'] ?? '');
 
-    $usuario = Auth::tentarLogin(Database::connection(), $email, $senha);
-    if ($usuario !== null) {
-        Auth::login($usuario);
-        header('Location: index.php');
-        exit;
+    $espera = loginBloqueadoSegundos($email);
+    if ($espera > 0) {
+        http_response_code(429);
+        header('Retry-After: ' . $espera);
+        $erro = 'Muitas tentativas de login. Aguarde ' . (int) ceil($espera / 60)
+            . ' minuto(s) e tente de novo.';
+    } elseif (credencialDemoBloqueada($email, $senha)) {
+        $erro = 'Esta é a credencial de demonstração e ela só funciona '
+            . 'em localhost. Troque a senha no banco para publicar.';
+    } else {
+        $usuario = Auth::tentarLogin(Database::connection(), $email, $senha);
+        if ($usuario !== null) {
+            registrarSucessoLogin($email);
+            Auth::login($usuario);
+            header('Location: index.php');
+            exit;
+        }
+        registrarFalhaLogin($email);
+        // Mesma mensagem para e-mail inexistente e senha errada.
+        $erro = 'E-mail ou senha não conferem.';
     }
-    // Mesma mensagem para e-mail inexistente e senha errada.
-    $erro = 'E-mail ou senha não conferem.';
 }
 ?>
 <!DOCTYPE html>

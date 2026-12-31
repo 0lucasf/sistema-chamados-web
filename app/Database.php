@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/seguranca.php';
+
 class Database
 {
     private static ?PDO $pdo = null;
@@ -17,6 +19,7 @@ class Database
             );
         }
         $cfg = require $configPath;
+        exigirSenhaBancoSegura((string) ($cfg['pass'] ?? ''));
 
         $dsn = "mysql:host={$cfg['host']};dbname={$cfg['dbname']};charset={$cfg['charset']}";
         self::$pdo = new PDO($dsn, $cfg['user'], $cfg['pass'], [
