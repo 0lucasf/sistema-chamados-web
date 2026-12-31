@@ -3,11 +3,12 @@ require_once __DIR__ . '/_topo.php';
 iniciarSessao();
 require_once __DIR__ . '/../app/ChamadoRepository.php';
 
+$usuario = Auth::exigirLogin();
+
 $erros = [];
 $valores = [
     'titulo'      => '',
     'descricao'   => '',
-    'solicitante' => '',
     'setor'       => '',
     'categoria'   => 'outro',
     'prioridade'  => 'media',
@@ -27,17 +28,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (mb_strlen($valores['descricao']) > 5000) {
         $erros[] = 'A descrição ficou longa demais (máximo 5000 caracteres).';
     }
-    if (mb_strlen($valores['solicitante']) > 100) {
-        $erros[] = 'O nome pode ter no máximo 100 caracteres.';
-    }
     if (mb_strlen($valores['setor']) > 80) {
         $erros[] = 'O setor pode ter no máximo 80 caracteres.';
     }
     if (mb_strlen($valores['descricao']) < 10) {
         $erros[] = 'Descreva o problema com um pouco mais de detalhe (mínimo 10 caracteres).';
-    }
-    if ($valores['solicitante'] === '') {
-        $erros[] = 'Informe seu nome.';
     }
     if ($valores['setor'] === '') {
         $erros[] = 'Informe o setor ou local (ex.: Secretaria, Sala 7).';
@@ -50,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (!$erros) {
-        $id = (new ChamadoRepository())->criar($valores);
+        $id = (new ChamadoRepository())->criar($valores, $usuario);
         aviso('Chamado #' . $id . ' aberto. Prazo de atendimento: '
             . prazoHoras($valores['prioridade']) . 'h.');
         header('Location: chamado.php?id=' . $id);
@@ -83,12 +78,9 @@ topo('Abrir chamado');
         <small class="contador"><span id="contador-descricao">0</span> caracteres</small>
     </label>
 
+    <p>Abrindo como <strong><?= e($usuario['nome']) ?></strong>.</p>
+
     <div class="duas-colunas">
-        <label>
-            Seu nome *
-            <input type="text" name="solicitante" maxlength="100" required
-                   value="<?= e($valores['solicitante']) ?>">
-        </label>
         <label>
             Setor / local *
             <input type="text" name="setor" maxlength="80" required

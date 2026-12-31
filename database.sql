@@ -6,6 +6,23 @@ SET NAMES utf8mb4;
 -- Sistema de Chamados de Suporte
 -- MySQL 8 / MariaDB 10.4+
 -- Importar: mysql -u root -p < database.sql
+--
+-- Banco já existente, de antes do login com papéis? Este arquivo não
+-- migra estrutura antiga (CREATE TABLE IF NOT EXISTS não altera tabela
+-- que já existe). Faça backup e rode uma vez, ajustando os usuários:
+--   CREATE TABLE usuarios ( ... igual à definição abaixo ... );
+--   ALTER TABLE chamados
+--       ADD COLUMN solicitante_id INT UNSIGNED NULL AFTER solicitante,
+--       ADD CONSTRAINT fk_chamado_solicitante
+--           FOREIGN KEY (solicitante_id) REFERENCES usuarios (id)
+--           ON DELETE SET NULL;
+--   ALTER TABLE chamado_historico
+--       ADD COLUMN usuario_id INT UNSIGNED NULL AFTER autor,
+--       ADD CONSTRAINT fk_hist_usuario
+--           FOREIGN KEY (usuario_id) REFERENCES usuarios (id)
+--           ON DELETE SET NULL;
+-- Chamados antigos ficam com solicitante_id NULL: técnico e admin
+-- enxergam, solicitante só enxerga os próprios.
 
 CREATE DATABASE IF NOT EXISTS sistema_chamados
     CHARACTER SET utf8mb4
@@ -13,11 +30,31 @@ CREATE DATABASE IF NOT EXISTS sistema_chamados
 
 USE sistema_chamados;
 
+-- Quem usa o sistema, com papel:
+--   solicitante = abre chamado e acompanha/comenta/cancela os próprios
+--   tecnico     = atende todos (status e comentários), sem cancelar
+--                 nem reabrir chamado encerrado
+--   admin       = tudo, incluindo cancelar e reabrir
+CREATE TABLE IF NOT EXISTS usuarios (
+    id         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    nome       VARCHAR(100) NOT NULL,
+    email      VARCHAR(150) NOT NULL UNIQUE,
+    senha_hash VARCHAR(255) NOT NULL,
+    papel      ENUM('solicitante', 'tecnico', 'admin')
+               NOT NULL DEFAULT 'solicitante',
+    ativo      TINYINT(1) NOT NULL DEFAULT 1,
+    criado_em  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE = InnoDB;
+
 CREATE TABLE IF NOT EXISTS chamados (
     id             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     titulo         VARCHAR(150) NOT NULL,
     descricao      TEXT NOT NULL,
+    -- Nome de quem pediu, gravado na abertura (continua legível mesmo
+    -- se o usuário for desativado depois). Quem pode ver/mexer é
+    -- decidido pelo solicitante_id, não por este texto.
     solicitante    VARCHAR(100) NOT NULL,
+    solicitante_id INT UNSIGNED NULL,
     setor          VARCHAR(80)  NOT NULL,
     categoria      ENUM('computador', 'rede', 'impressora', 'sistema', 'outro')
                    NOT NULL DEFAULT 'outro',
@@ -29,24 +66,48 @@ CREATE TABLE IF NOT EXISTS chamados (
     atualizado_em  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
                    ON UPDATE CURRENT_TIMESTAMP,
     resolvido_em   DATETIME NULL,
+    CONSTRAINT fk_chamado_solicitante
+        FOREIGN KEY (solicitante_id) REFERENCES usuarios (id)
+        ON DELETE SET NULL,
     INDEX idx_status (status),
     INDEX idx_prioridade (prioridade),
-    INDEX idx_prazo (prazo_em)
+    INDEX idx_prazo (prazo_em),
+    INDEX idx_solicitante (solicitante_id)
 ) ENGINE = InnoDB;
 
 -- Cada mudança de status e cada comentário viram uma linha aqui,
 -- para dar para acompanhar o andamento do chamado depois.
+-- autor é o nome na época; usuario_id liga à conta que fez a ação
+-- (NULL só em registro antigo, de antes do login).
 CREATE TABLE IF NOT EXISTS chamado_historico (
     id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     chamado_id  INT UNSIGNED NOT NULL,
     autor       VARCHAR(100) NOT NULL,
+    usuario_id  INT UNSIGNED NULL,
     texto       TEXT NOT NULL,
     criado_em   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_hist_chamado
         FOREIGN KEY (chamado_id) REFERENCES chamados (id)
         ON DELETE CASCADE,
+    CONSTRAINT fk_hist_usuario
+        FOREIGN KEY (usuario_id) REFERENCES usuarios (id)
+        ON DELETE SET NULL,
     INDEX idx_hist_chamado (chamado_id)
 ) ENGINE = InnoDB;
+
+-- Usuários de exemplo (fictícios, um de cada papel; troque as senhas
+-- em uso real). Reimportar não sobrescreve senha já trocada.
+--   admin@exemplo.com        / admin123
+--   tecnico@exemplo.com      / tecnico123
+--   solicitante@exemplo.com  / solicitante123
+INSERT INTO usuarios (nome, email, senha_hash, papel) VALUES
+    ('Administradora do suporte', 'admin@exemplo.com',
+     '$2y$10$0fX1FVOOYa/sGKO/7xL.8uKa1Chc62Pp/QsMAF.wmTniZX8hPYaFK', 'admin'),
+    ('Técnico de suporte', 'tecnico@exemplo.com',
+     '$2y$10$5PIEaBUsSdy2Tl3vNGEEoeax0.i6Cn0GeFX78yBzGzPBnFfvVA0UO', 'tecnico'),
+    ('Professora solicitante', 'solicitante@exemplo.com',
+     '$2y$10$40RKnrGSavFaExzwtCuCW.h1bfMhA28v9TS2FsxK/dYTb23uPIIi.', 'solicitante')
+ON DUPLICATE KEY UPDATE nome = VALUES(nome);
 
 -- Exemplos pensando no suporte de uma escola: laboratório sem
 -- internet, impressora da secretaria, projetor da sala etc.
@@ -78,3 +139,18 @@ SELECT * FROM (
      DATE_SUB(NOW(), INTERVAL 1 DAY)
 ) AS exemplos
 WHERE NOT EXISTS (SELECT 1 FROM chamados);
+
+-- Os chamados de exemplo pertencem à solicitante de exemplo, para ela
+-- enxergar a lista ao entrar. Só os títulos de exemplo são ligados;
+-- chamado real sem dono (de antes do login) não é atribuído a ninguém.
+UPDATE chamados
+   SET solicitante_id = (SELECT id FROM usuarios
+                          WHERE email = 'solicitante@exemplo.com')
+ WHERE solicitante_id IS NULL
+   AND titulo IN (
+       'Laboratório de informática sem internet',
+       'Impressora da secretaria atolando papel',
+       'Projetor da sala 7 com imagem falhando',
+       'Instalar editor de texto nos PCs da biblioteca',
+       'Computador da coordenação não liga'
+   );

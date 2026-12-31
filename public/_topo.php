@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../app/helpers.php';
+require_once __DIR__ . '/../app/Auth.php';
 
 function topo(string $titulo): void
 {
@@ -19,6 +19,13 @@ function topo(string $titulo): void
     <nav>
         <a href="index.php">Chamados</a>
         <a class="botao botao-claro" href="novo.php">Abrir chamado</a>
+        <?php $logado = Auth::usuario(); if ($logado): ?>
+            <span><?= e($logado['nome']) ?> (<?= e(rotuloPapel($logado['papel'])) ?>)</span>
+            <form method="post" action="sair.php" style="display:inline">
+                <?= csrfInput() ?>
+                <button class="botao botao-claro" type="submit">Sair</button>
+            </form>
+        <?php endif; ?>
     </nav>
 </header>
 <div class="conteudo">

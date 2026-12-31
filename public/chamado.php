@@ -3,9 +3,11 @@ require_once __DIR__ . '/_topo.php';
 iniciarSessao();
 require_once __DIR__ . '/../app/ChamadoRepository.php';
 
+$usuario = Auth::exigirLogin();
 $repo = new ChamadoRepository();
 $id = (int) ($_GET['id'] ?? 0);
-$chamado = $repo->buscar($id);
+// Quem não pode ver recebe o mesmo 404 de id inexistente.
+$chamado = $repo->buscarPara($usuario, $id);
 
 if (!$chamado) {
     http_response_code(404);
@@ -19,16 +21,10 @@ $erros = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrfValidar();
     $status = texto($_POST['status'] ?? '');
-    $autor = trim(texto($_POST['autor'] ?? ''));
     $comentario = trim(texto($_POST['comentario'] ?? ''));
 
-    if (!in_array($status, ['aberto', 'em_andamento', 'aguardando', 'resolvido', 'cancelado'], true)) {
+    if (!in_array($status, ChamadoRepository::STATUS, true)) {
         $erros[] = 'Status inválido.';
-    }
-    if ($autor === '') {
-        $erros[] = 'Informe seu nome para registrar a atualização.';
-    } elseif (mb_strlen($autor) > 100) {
-        $erros[] = 'O nome pode ter no máximo 100 caracteres.';
     }
     if (mb_strlen($comentario) > 5000) {
         $erros[] = 'O comentário ficou longo demais (máximo 5000 caracteres).';
@@ -38,10 +34,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (!$erros) {
-        $repo->atualizarStatus($id, $status, $autor, $comentario);
-        aviso('Chamado atualizado.');
-        header('Location: chamado.php?id=' . $id);
-        exit;
+        try {
+            // A permissão do papel é conferida de novo dentro do
+            // repositório, com a linha travada — o select da tela é
+            // só conveniência, não é a barreira.
+            $repo->atualizarStatus($id, $status, $usuario, $comentario);
+            aviso('Chamado atualizado.');
+            header('Location: chamado.php?id=' . $id);
+            exit;
+        } catch (InvalidArgumentException $ex) {
+            $erros[] = $ex->getMessage();
+            $chamado = $repo->buscarPara($usuario, $id) ?? $chamado;
+        }
     }
 }
 
@@ -92,28 +96,24 @@ topo('Chamado #' . $id);
 
 <form class="formulario" method="post">
     <?= csrfInput() ?>
-    <div class="duas-colunas">
-        <label>
-            Novo status
-            <select name="status">
-                <?php foreach (['aberto', 'em_andamento', 'aguardando', 'resolvido', 'cancelado'] as $s): ?>
-                    <option value="<?= $s ?>" <?= $chamado['status'] === $s ? 'selected' : '' ?>>
-                        <?= rotuloStatus($s) ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
-        </label>
-        <label>
-            Seu nome *
-            <input type="text" name="autor" maxlength="100" required
-                   placeholder="Quem está atualizando">
-        </label>
-    </div>
+    <label>
+        Novo status
+        <select name="status">
+            <option value="<?= e($chamado['status']) ?>" selected>
+                <?= rotuloStatus($chamado['status']) ?> (manter, só comentar)
+            </option>
+            <?php foreach (ChamadoRepository::statusPermitidos($usuario, $chamado) as $s): ?>
+                <option value="<?= $s ?>"><?= rotuloStatus($s) ?></option>
+            <?php endforeach; ?>
+        </select>
+    </label>
     <label>
         Comentário
         <textarea name="comentario" rows="3"
                   placeholder="Ex.: troquei o cabo e voltou a funcionar"></textarea>
     </label>
+    <p>Atualizando como <strong><?= e($usuario['nome']) ?></strong>
+       (<?= e(rotuloPapel($usuario['papel'])) ?>).</p>
     <button class="botao botao-principal" type="submit">Salvar atualização</button>
 </form>
 <?php rodape(); ?>

@@ -3,6 +3,7 @@ require_once __DIR__ . '/_topo.php';
 iniciarSessao();
 require_once __DIR__ . '/../app/ChamadoRepository.php';
 
+$usuario = Auth::exigirLogin();
 $repo = new ChamadoRepository();
 
 $filtros = [
@@ -17,8 +18,8 @@ if (!in_array($filtros['status'], ['aberto', 'em_andamento', 'aguardando', 'reso
 if (!in_array($filtros['prioridade'], ['baixa', 'media', 'alta'], true)) {
     $filtros['prioridade'] = '';
 }
-$chamados = $repo->listar($filtros);
-$contagem = $repo->contagemPorStatus();
+$chamados = $repo->listar($filtros, $usuario);
+$contagem = $repo->contagemPorStatus($usuario);
 
 topo('Chamados');
 ?>

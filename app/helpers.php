@@ -115,3 +115,12 @@ function escaparLike(string $termo): string
 {
     return addcslashes($termo, '%_\\');
 }
+
+function rotuloPapel(string $papel): string
+{
+    return [
+        'solicitante' => 'Solicitante',
+        'tecnico'     => 'Técnico',
+        'admin'       => 'Administrador',
+    ][$papel] ?? $papel;
+}

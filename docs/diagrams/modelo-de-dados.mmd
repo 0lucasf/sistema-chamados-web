@@ -1,25 +1,38 @@
 %% Fonte editável do diagrama em modelo-de-dados.svg
 %% Cardinalidade conferida em database.sql: FK NULL = lado opcional (|o).
 erDiagram
+    USUARIOS |o--o{ CHAMADOS : solicita
+    USUARIOS |o--o{ CHAMADO_HISTORICO : registra
     CHAMADOS ||--o{ CHAMADO_HISTORICO : atualiza
+    USUARIOS {
+        int id PK
+        string nome
+        string email UK
+        string senha_hash
+        string papel
+        boolean ativo
+        timestamp criado_em
+    }
     CHAMADOS {
         int id PK
         string titulo
         string descricao
         string solicitante
+        int solicitante_id FK "NULL"
         string setor
         string categoria
         string prioridade
         string status
         datetime prazo_em
-        datetime criado_em
-        datetime atualizado_em
+        timestamp criado_em
+        timestamp atualizado_em
         datetime resolvido_em "NULL"
     }
     CHAMADO_HISTORICO {
         int id PK
         int chamado_id FK
         string autor
+        int usuario_id FK "NULL"
         string texto
-        datetime criado_em
+        timestamp criado_em
     }
