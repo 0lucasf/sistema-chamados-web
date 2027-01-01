@@ -229,6 +229,13 @@ fim. Roteiro manual rápido, com os exemplos recém-importados:
    com autor e papel; tentar cancelar (recusado — cancelar é do admin).
 4. Entrar como admin e cancelar/reabrir um chamado.
 
+Há ainda a suíte de segurança de login em `tests/seguranca.php`
+(17 casos, sem banco): limite de tentativas por conta + IP,
+credencial de demonstração só em localhost e senha de banco
+padrão recusada fora de localhost. Ela roda no CI em PHP 8.2 e
+8.3 (`php tests/seguranca.php` para rodar local). Somando as
+suítes, o projeto tem 44 casos de teste.
+
 ## Licença e autoria
 
 Feito por Lucas França como projeto de estudo/portfólio. Licença MIT —
